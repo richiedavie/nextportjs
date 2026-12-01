@@ -3,7 +3,6 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { HeroSection } from "@/components/hero/HeroSection";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { PortfolioSection } from "@/components/sections/PortfolioSection";
-import { OtherProjectsSection } from "@/components/sections/OtherProjectsSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { SkillsSection } from "@/components/sections/SkillsSection";
 import { ListeningSection } from "@/components/ListeningSection";
@@ -19,7 +18,6 @@ export default function Home() {
         <HeroSection />
         <AboutSection />
         <PortfolioSection />
-        <OtherProjectsSection />
         <ExperienceSection />
         <SkillsSection />
         <ListeningSection />

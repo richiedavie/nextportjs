@@ -55,16 +55,14 @@ const initialPlayback: LanyardPlayback = {
   progressMs: 0,
   durationMs: 0,
 };
-const initialProfile = {
-  discordUser: undefined,
-  discordStatus: "offline" as const,
-};
 
 let playback = initialPlayback;
 const listeners = new Set<() => void>();
 let pollId: number | undefined;
 let timerId: number | undefined;
 let controller: AbortController | undefined;
+let consecutiveNotPlaying = 0;
+const notPlayingGracePolls = 2;
 
 function publish(nextPlayback: LanyardPlayback) {
   playback = nextPlayback;
@@ -84,6 +82,7 @@ function syncProgressTimer() {
       if (nextProgress >= playback.durationMs && timerId !== undefined) {
         window.clearInterval(timerId);
         timerId = undefined;
+        void pollLanyard();
       }
     }, 1000);
   } else if (!playback.isPlaying && timerId !== undefined) {
@@ -94,26 +93,37 @@ function syncProgressTimer() {
 
 async function pollLanyard() {
   controller?.abort();
-  controller = new AbortController();
+  const currentController = new AbortController();
+  controller = currentController;
 
   try {
     const response = await fetch(lanyardUrl, {
       cache: "no-store",
-      signal: controller.signal,
+      signal: currentController.signal,
     });
     if (!response.ok) throw new Error("Lanyard status unavailable");
 
     const payload: LanyardResponse = await response.json();
+    if (currentController.signal.aborted) return;
+
     const spotify = payload?.data?.spotify;
     const profile = {
-      discordUser: payload?.data?.discord_user,
-      discordStatus: payload?.data?.discord_status ?? "offline",
+      discordUser: payload?.data?.discord_user ?? playback.discordUser,
+      discordStatus: payload?.data?.discord_status ?? playback.discordStatus ?? "offline",
     };
+
     if (!payload?.data?.listening_to_spotify || !spotify) {
+      consecutiveNotPlaying += 1;
+      // Avoid flickering during brief track transitions or Discord presence hiccups
+      if (playback.isPlaying && consecutiveNotPlaying < notPlayingGracePolls) {
+        publish({ ...playback, ...profile });
+        return;
+      }
       publish({ ...initialPlayback, ...profile });
       return;
     }
 
+    consecutiveNotPlaying = 0;
     const durationMs = Math.max(0, spotify.timestamps.end - spotify.timestamps.start);
     publish({
       isPlaying: true,
@@ -130,9 +140,8 @@ async function pollLanyard() {
       ...profile,
     });
   } catch {
-    if (!controller?.signal.aborted) {
-      publish({ ...initialPlayback, ...initialProfile });
-    }
+    // Keep last known playback/profile on transient network errors or aborted polls
+    if (currentController.signal.aborted) return;
   }
 }
 

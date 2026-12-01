@@ -121,7 +121,7 @@ html.theme-light body [class*="shadow-"] {
   box-shadow: 0 8px 28px rgba(24, 24, 27, 0.12) !important;
 }
 
-html.theme-light body > div:first-child {
+html.theme-light .bg-shape-grid-fallback {
   filter: invert(1);
   opacity: 0.55;
 }

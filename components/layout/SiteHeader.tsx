@@ -2,13 +2,13 @@ import { StaggeredMenu, StaggeredMenuItem, StaggeredMenuSocialItem } from "@/com
 import { ThemeToggle } from "@/components/navigation/ThemeToggle";
 
 const menuItems: StaggeredMenuItem[] = [
-  { label: "Home", ariaLabel: "Go to home section", link: "#home" },
-  { label: "About", ariaLabel: "Learn about me", link: "#about" },
-  { label: "Portfolio", ariaLabel: "View main portfolio projects", link: "#portfolio" },
-  { label: "Other Projects", ariaLabel: "View other projects", link: "#other-projects" },
-  { label: "Experience", ariaLabel: "View work experience", link: "#experience" },
-  { label: "Skills", ariaLabel: "View skills and stack", link: "#skills" },
-  { label: "Contact", ariaLabel: "Get in touch", link: "#contact" },
+  { label: "Home", ariaLabel: "Go to home section", link: "/#home" },
+  { label: "About", ariaLabel: "Learn about me", link: "/#about" },
+  { label: "Projects & Stuffs", ariaLabel: "View projects and stuffs", link: "/#portfolio" },
+  { label: "Experience", ariaLabel: "View work experience", link: "/#experience" },
+  { label: "Skills", ariaLabel: "View skills and stack", link: "/#skills" },
+  { label: "Contact", ariaLabel: "Get in touch", link: "/#contact" },
+  { label: "Waifu", ariaLabel: "View waifu", link: "/waifu" },
 ];
 
 const socialItems: StaggeredMenuSocialItem[] = [
@@ -18,7 +18,11 @@ const socialItems: StaggeredMenuSocialItem[] = [
   { label: "Email", link: "mailto:jusjeremy64@gmail.com" },
 ];
 
-export function SiteHeader() {
+interface SiteHeaderProps {
+  showThemeToggle?: boolean;
+}
+
+export function SiteHeader({ showThemeToggle = true }: SiteHeaderProps) {
   return (
     <StaggeredMenu
       position="right"
@@ -34,9 +38,9 @@ export function SiteHeader() {
       logoText="my port"
       isFixed={true}
     >
-      <ThemeToggle />
+      {showThemeToggle && <ThemeToggle />}
       <a
-        href="images/CV ATS Jeremy Mauretz.pdf"
+        href="/images/CV ATS Jeremy Mauretz.pdf"
         target="_blank"
         rel="noopener noreferrer"
         className="hidden sm:inline-flex items-center justify-center px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] hover:border-white/25 rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
