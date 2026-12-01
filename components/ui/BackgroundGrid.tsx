@@ -1,102 +1,53 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import AeroShards, { type AeroShardsProps } from "@/components/ui/AeroShards";
 import ShapeGrid from "@/components/ui/ShapeGrid";
 
-type QualityProfile = Pick<
-  AeroShardsProps,
-  | "count"
-  | "shardSize"
-  | "dpr"
-  | "depthOfField"
-  | "glow"
-  | "grain"
-  | "markers"
-  | "mouseInteraction"
-  | "pulseOnClick"
-  | "holdToGather"
->;
+const AeroShards = dynamic(() => import("@/components/ui/AeroShards"), {
+  ssr: false,
+});
 
-function getQualityProfile(): QualityProfile {
-  const width = window.innerWidth;
-  const isCoarsePointer = window.matchMedia?.("(pointer: coarse)").matches ?? false;
-  const lowCores =
+function isMobileDevice(): boolean {
+  if (typeof window === "undefined") return true;
+  const smallViewport = window.innerWidth < 768;
+  const coarsePointer = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+  const noHover = window.matchMedia?.("(hover: none)").matches ?? false;
+  const mobileUA =
     typeof navigator !== "undefined" &&
-    typeof navigator.hardwareConcurrency === "number" &&
-    navigator.hardwareConcurrency <= 4;
-
-  if (width < 768 || isCoarsePointer) {
-    return {
-      count: lowCores ? 200 : 280,
-      shardSize: 1.25,
-      dpr: 0.85,
-      depthOfField: 0,
-      glow: 0,
-      grain: 0,
-      markers: "none",
-      mouseInteraction: false,
-      pulseOnClick: false,
-      holdToGather: false,
-    };
-  }
-
-  if (width < 1024) {
-    return {
-      count: 650,
-      shardSize: 1.1,
-      dpr: 1.25,
-      depthOfField: 0.35,
-      glow: 0.2,
-      grain: 0.04,
-      markers: "plus",
-      mouseInteraction: true,
-      pulseOnClick: true,
-      holdToGather: true,
-    };
-  }
-
-  return {
-    count: 1300,
-    shardSize: 1,
-    dpr: 1.75,
-    depthOfField: 0.75,
-    glow: 0.35,
-    grain: 0.06,
-    markers: "plus",
-    mouseInteraction: true,
-    pulseOnClick: true,
-    holdToGather: true,
-  };
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(
+      navigator.userAgent
+    );
+  return smallViewport || coarsePointer || noHover || mobileUA;
 }
 
 /**
  * Full-page fixed background for the portfolio landing page using AeroShards (WebGPU).
- * Automatically scales GPU workload down on mobile/touch devices to keep scrolling smooth,
- * syncs with the light/dark theme toggle, falls back to ShapeGrid if WebGPU is unavailable,
- * and skips rendering on /waifu.
+ * Automatically disabled on mobile devices so phones get a pure solid background
+ * with zero WebGPU/canvas overhead and without downloading the vgpu bundle.
+ * Falls back to ShapeGrid on desktop browsers without WebGPU, and skips /waifu.
  */
 export function BackgroundGrid() {
   const pathname = usePathname();
+  const [isDesktop, setIsDesktop] = useState(false);
   const [fallback, setFallback] = useState(false);
   const [lightMode, setLightMode] = useState(false);
-  const [profile, setProfile] = useState<QualityProfile | null>(null);
 
   useEffect(() => {
     const root = document.documentElement;
     const syncTheme = () => setLightMode(root.classList.contains("theme-light"));
-    const syncProfile = () => setProfile(getQualityProfile());
+    const syncDevice = () => setIsDesktop(!isMobileDevice());
 
     syncTheme();
-    syncProfile();
+    syncDevice();
 
     const observer = new MutationObserver(syncTheme);
     observer.observe(root, { attributes: true, attributeFilter: ["class"] });
-    window.addEventListener("resize", syncProfile, { passive: true });
+    window.addEventListener("resize", syncDevice, { passive: true });
     return () => {
       observer.disconnect();
-      window.removeEventListener("resize", syncProfile);
+      window.removeEventListener("resize", syncDevice);
     };
   }, []);
 
@@ -104,7 +55,7 @@ export function BackgroundGrid() {
     setFallback(true);
   }, []);
 
-  if (pathname === "/waifu") return null;
+  if (pathname === "/waifu" || !isDesktop) return null;
 
   if (fallback) {
     return (
@@ -122,8 +73,6 @@ export function BackgroundGrid() {
     );
   }
 
-  if (!profile) return null;
-
   return (
     <div className="fixed inset-0 z-0 pointer-events-none">
       <AeroShards
@@ -133,17 +82,13 @@ export function BackgroundGrid() {
         lightMode={lightMode}
         placement="full"
         material="glass"
+        markers="plus"
+        count={1300}
+        depthOfField={0.75}
         vignette={0.3}
-        count={profile.count}
-        shardSize={profile.shardSize}
-        dpr={profile.dpr}
-        depthOfField={profile.depthOfField}
-        glow={profile.glow}
-        grain={profile.grain}
-        markers={profile.markers}
-        mouseInteraction={profile.mouseInteraction}
-        pulseOnClick={profile.pulseOnClick}
-        holdToGather={profile.holdToGather}
+        mouseInteraction
+        pulseOnClick
+        holdToGather
         onError={handleError}
       />
     </div>
