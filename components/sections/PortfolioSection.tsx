@@ -144,6 +144,17 @@ const portfolioItems: PortfolioItem[] = [
     technologies: ["Scratch", "Game Logic", "Sprite Animation"],
     liveUrl: "https://scratch.mit.edu/projects/659283824/",
   },
+  {
+    title: "Windows11 Debloat Remastered",
+    tag: "Desktop App",
+    category: "Go + Wails v3 Utility",
+    date: "December 2026",
+    description:
+      "Windows11 Debloat Remastered — A compiled Go + Wails v3 + React/TypeScript desktop utility for safely debloating and hardening Windows 11 (24H2/25H2). Replaces legacy .ps1 scripts with native Win32 Registry/SCM/DISM integration, 24H2/25H2 AI subsystem locks (Recall, Copilot, WSAIFabricSvc), a post-update PolicyGuard Scheduled Task, offline WIM servicing, and full snapshot rollback.",
+    image: "/images/Windows11DEBLOAT.jpeg",
+    alt: "Windows11 Debloat Remastered",
+    technologies: ["Go", "Wails v3", "React", "TypeScript", "Win32"],
+  },
 ];
 
 export function PortfolioSection() {
